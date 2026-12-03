@@ -29,7 +29,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	var input_vector := joystick_vector
-	if input_vector.length() < 0.05:
+	if input_vector.length() < 0.05 and InputMap.has_action("move_left") and InputMap.has_action("move_right") and InputMap.has_action("move_forward") and InputMap.has_action("move_back"):
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
 	move_direction = move_direction.rotated(Vector3.UP, camera_yaw)
@@ -137,6 +137,15 @@ func _build_ground() -> void:
 	material.roughness = 1.0
 	ground.material_override = material
 	add_child(ground)
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "GroundCollision"
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(GROUND_SIZE, 0.3, GROUND_SIZE)
+	floor_collision.shape = floor_shape
+	floor_collision.position.y = -0.18
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
 
 func _load_nairobi_tile() -> void:
 	if not FileAccess.file_exists(MAP_FILE):
