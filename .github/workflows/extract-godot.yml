@@ -3,8 +3,6 @@ name: Extract Godot project
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/extract-godot.yml"
   workflow_dispatch:
 
 permissions:
