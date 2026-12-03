@@ -1,0 +1,32 @@
+name: Build Nairobi CBD map data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/fetch_nairobi_cbd.py"
+      - ".github/workflows/build-nairobi-cbd.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-osm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Fetch real Nairobi CBD roads and building footprints
+        run: python3 tools/fetch_nairobi_cbd.py
+      - name: Save generated map data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add generated/nairobi_cbd.json
+          if git diff --cached --quiet; then
+            echo "No map data changes."
+          else
+            git commit -m "Add OpenStreetMap Nairobi CBD map data"
+            git push
+          fi
