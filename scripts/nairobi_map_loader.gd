@@ -31,7 +31,7 @@ func _physics_process(_delta: float) -> void:
 	var input_vector := joystick_vector
 	if input_vector.length() < 0.05 and InputMap.has_action("move_left") and InputMap.has_action("move_right") and InputMap.has_action("move_forward") and InputMap.has_action("move_back"):
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	var move_direction := Vector3(input_vector.x, 0.0, -input_vector.y)
 	move_direction = move_direction.rotated(Vector3.UP, camera_yaw)
 	if move_direction.length() > 1.0:
 		move_direction = move_direction.normalized()
