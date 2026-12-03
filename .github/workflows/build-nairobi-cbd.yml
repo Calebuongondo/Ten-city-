@@ -14,16 +14,21 @@ permissions:
 jobs:
   fetch-osm:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Install Osmium
+
+      - name: Install and verify Osmium
         run: |
           sudo apt-get update
           sudo apt-get install -y osmium-tool
+          command -v osmium
+          osmium --version
+
       - name: Download Kenya extract and build Nairobi CBD tile
         run: python3 tools/fetch_nairobi_cbd.py
+
       - name: Save generated map data
         run: |
           git config user.name "github-actions[bot]"
