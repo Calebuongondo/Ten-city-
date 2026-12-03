@@ -9,6 +9,7 @@ import math
 import os
 import time
 import urllib.request
+import urllib.parse
 
 # Nairobi CBD starter tile: south, west, north, east (WGS84).
 SOUTH, WEST, NORTH, EAST = -1.2950, 36.8080, -1.2700, 36.8350
@@ -30,6 +31,7 @@ out skel qt;
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]
 
 def local_xy(lat, lon):
@@ -44,11 +46,18 @@ def main():
         try:
             req = urllib.request.Request(
                 endpoint,
-                data=QUERY.encode(),
-                headers={"User-Agent": "TEN-CITY/0.1 (OpenStreetMap data import)"},
+                data=urllib.parse.urlencode({"data": QUERY}).encode(),
+                headers={
+                    "User-Agent": "TEN-CITY/0.1 (OpenStreetMap data import)",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json",
+                },
             )
             with urllib.request.urlopen(req, timeout=210) as response:
-                data = json.loads(response.read().decode("utf-8"))
+                body = response.read().decode("utf-8").strip()
+                if not body.startswith("{"):
+                    raise ValueError(f"Overpass returned non-JSON response: {body[:160]!r}")
+                data = json.loads(body)
             break
         except Exception as exc:
             error = exc
