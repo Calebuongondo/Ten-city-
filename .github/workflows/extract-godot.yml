@@ -1,0 +1,42 @@
+name: Extract Godot project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="TEN-CITY.zip.zip"
+          test -f "$ARCHIVE" || { echo "Archive $ARCHIVE was not found."; exit 1; }
+          mkdir extracted
+          unzip -q "$ARCHIVE" -d extracted
+          PROJECT_FILE="$(find extracted -type f -name project.godot -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Could not find project.godot inside the ZIP."
+            echo "Archive contents:"
+            find extracted -maxdepth 4 -type f | head -200
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$PROJECT_FILE")"
+          rsync -a --exclude='.godot/' --exclude='.git/' "$PROJECT_DIR/" ./
+          rm -f "$ARCHIVE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No project changes to commit."
+          else
+            git commit -m "Add Godot TEN CITY project files"
+            git push
+          fi
